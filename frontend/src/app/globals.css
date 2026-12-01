@@ -3,9 +3,12 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
-  --brand-primary: #2563eb;
-  --brand-indigo: #4f46e5;
-  --brand-cyan: #0ea5e9;
+  --brand-primary: #3b82f6;
+  --brand-indigo: #6366f1;
+  --brand-violet: #8b5cf6;
+  --brand-cyan: #06b6d4;
+  --bg-primary: #050914;
+  --bg-secondary: #080f1e;
 }
 
 @theme inline {
