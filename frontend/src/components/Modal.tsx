@@ -33,16 +33,16 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`w-full ${maxWidthClass} rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden`}
+        className={`w-full ${maxWidthClass} rounded-2xl border border-blue-100 bg-white text-slate-900 shadow-2xl overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/70">
+        <div className="flex items-start justify-between gap-4 border-b border-blue-100 px-6 py-4 bg-blue-50/60">
           <div>
             <h3 className="text-lg font-bold text-slate-900">{title}</h3>
             {subtitle && (
@@ -51,13 +51,13 @@ export function Modal({
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-100/70 hover:text-slate-700 transition-colors cursor-pointer shrink-0"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="p-6 max-h-[80vh] overflow-y-auto">{children}</div>
+        <div className="p-6 max-h-[82vh] overflow-y-auto">{children}</div>
       </div>
     </div>
   );

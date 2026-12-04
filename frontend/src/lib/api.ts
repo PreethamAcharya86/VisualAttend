@@ -47,6 +47,12 @@ export interface AttendanceLogItem {
   is_present: boolean;
 }
 
+export interface SessionStudentRecord {
+  student_id: number;
+  name: string;
+  is_present: boolean;
+}
+
 export interface AttendanceSummaryRow {
   session_timestamp: string;
   subject_id: number;
@@ -56,6 +62,7 @@ export interface AttendanceSummaryRow {
   present_count: number;
   total_count: number;
   attendance_status: string;
+  students?: SessionStudentRecord[];
 }
 
 async function parseResponse<T>(res: Response): Promise<T> {

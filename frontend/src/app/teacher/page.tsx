@@ -1,32 +1,33 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import {
-  ArrowLeft,
-  BookOpen,
+  Calendar,
   Camera,
   Check,
   Copy,
   Download,
+  Edit3,
   FileSpreadsheet,
   ImagePlus,
+  List,
   Loader2,
   Lock,
   Plus,
+  ScanFace,
   Share2,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
   UserPlus,
-  ClipboardList,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { Navbar, TeacherNavTab } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Modal } from "@/components/Modal";
 import { CameraCapture } from "@/components/CameraCapture";
 import { SubjectCard } from "@/components/SubjectCard";
+import { AttendanceCalendar } from "@/components/AttendanceCalendar";
 import { useToast } from "@/components/ToastContext";
 import {
   AttendanceAnalysisRow,
@@ -44,8 +45,6 @@ import {
   teacherLogin,
   teacherRegister,
 } from "@/lib/api";
-
-type TeacherTab = "take_attendance" | "manage_subjects" | "attendance_record";
 
 interface LocalPhoto {
   file: File;
@@ -68,7 +67,7 @@ export default function TeacherPage() {
   const [authLoading, setAuthLoading] = useState(false);
 
   // Dashboard states
-  const [activeTab, setActiveTab] = useState<TeacherTab>("take_attendance");
+  const [activeTab, setActiveTab] = useState<TeacherNavTab>("take_attendance");
   const [subjects, setSubjects] = useState<TeacherSubject[]>([]);
   const [subjectsLoading, setSubjectsLoading] = useState(false);
 
@@ -83,6 +82,7 @@ export default function TeacherPage() {
     []
   );
   const [pendingLogs, setPendingLogs] = useState<AttendanceLogItem[]>([]);
+  const [editingApproval, setEditingApproval] = useState(false);
   const [savingAttendance, setSavingAttendance] = useState(false);
 
   // Manage Subjects states
@@ -106,6 +106,9 @@ export default function TeacherPage() {
   const [recordsSummary, setRecordsSummary] = useState<AttendanceSummaryRow[]>(
     []
   );
+  const [recordsView, setRecordsView] = useState<"calendar" | "table">(
+    "calendar"
+  );
   const [recordsLoading, setRecordsLoading] = useState(false);
   const [exportSubjectId, setExportSubjectId] = useState<number | "">("");
   const [exporting, setExporting] = useState(false);
@@ -121,43 +124,49 @@ export default function TeacherPage() {
     }
   }, []);
 
-  const loadSubjects = useCallback(async (teacherId: number) => {
-    setSubjectsLoading(true);
-    try {
-      const res = await getTeacherSubjects(teacherId);
-      setSubjects(res.subjects || []);
-      if (res.subjects?.length > 0) {
-        setSelectedSubjectId((prev) =>
-          prev === "" ? res.subjects[0].subject_id : prev
+  const loadSubjects = useCallback(
+    async (teacherId: number) => {
+      setSubjectsLoading(true);
+      try {
+        const res = await getTeacherSubjects(teacherId);
+        setSubjects(res.subjects || []);
+        if (res.subjects?.length > 0) {
+          setSelectedSubjectId((prev) =>
+            prev === "" ? res.subjects[0].subject_id : prev
+          );
+          setExportSubjectId((prev) =>
+            prev === "" ? res.subjects[0].subject_id : prev
+          );
+        }
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : "Failed to load subjects.",
+          "error"
         );
-        setExportSubjectId((prev) =>
-          prev === "" ? res.subjects[0].subject_id : prev
-        );
+      } finally {
+        setSubjectsLoading(false);
       }
-    } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : "Failed to load subjects.",
-        "error"
-      );
-    } finally {
-      setSubjectsLoading(false);
-    }
-  }, [showToast]);
+    },
+    [showToast]
+  );
 
-  const loadRecords = useCallback(async (teacherId: number) => {
-    setRecordsLoading(true);
-    try {
-      const res = await getTeacherAttendanceRecords(teacherId);
-      setRecordsSummary(res.summary || []);
-    } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : "Failed to load records.",
-        "error"
-      );
-    } finally {
-      setRecordsLoading(false);
-    }
-  }, [showToast]);
+  const loadRecords = useCallback(
+    async (teacherId: number) => {
+      setRecordsLoading(true);
+      try {
+        const res = await getTeacherAttendanceRecords(teacherId);
+        setRecordsSummary(res.summary || []);
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : "Failed to load records.",
+          "error"
+        );
+      } finally {
+        setRecordsLoading(false);
+      }
+    },
+    [showToast]
+  );
 
   useEffect(() => {
     if (teacher) {
@@ -261,6 +270,7 @@ export default function TeacherPage() {
       }
       setAnalysisResults(res.results);
       setPendingLogs(res.attendance_to_log);
+      setEditingApproval(false);
       setAnalysisModalOpen(true);
     } catch (err) {
       showToast(
@@ -270,6 +280,25 @@ export default function TeacherPage() {
     } finally {
       setAnalyzing(false);
     }
+  };
+
+  const handleStatusChange = (studentId: number, isPresent: boolean) => {
+    setAnalysisResults((prev) =>
+      prev.map((row) =>
+        row.ID === studentId
+          ? {
+              ...row,
+              is_present: isPresent,
+              Status: isPresent ? "✅Present" : "❌Absent",
+            }
+          : row
+      )
+    );
+    setPendingLogs((prev) =>
+      prev.map((log) =>
+        log.student_id === studentId ? { ...log, is_present: isPresent } : log
+      )
+    );
   };
 
   const handleConfirmAttendance = async () => {
@@ -352,194 +381,220 @@ export default function TeacherPage() {
     }
   };
 
-  // Unauthenticated Login / Register view
+  // Unauthenticated Login / Register view (compact single-page layout)
   if (!teacher) {
     return (
-      <div className="min-h-screen flex flex-col bg-slate-50">
-        <Navbar hideActions />
+      <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+        <Navbar variant="teacher" />
 
-        <main className="flex-1 mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-          <Link
-            href="/choose"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back</span>
-          </Link>
-
-          {authMode === "login" ? (
-            <div className="mt-8 grid items-center gap-10 lg:grid-cols-2">
-              <div className="hidden lg:flex items-center justify-center rounded-3xl bg-gradient-to-br from-blue-50 to-indigo-100/60 p-8 border border-blue-100">
-                <Image
-                  src="/images/login_image.png"
-                  alt="Teacher login illustration"
-                  width={420}
-                  height={420}
-                  className="h-auto w-full max-w-sm object-contain"
-                />
+        <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:px-8 flex items-center justify-center">
+          <div className="w-full grid items-stretch gap-6 lg:grid-cols-5">
+            <div className="hidden lg:flex lg:col-span-2 flex-col justify-between rounded-3xl bg-gradient-to-br from-blue-900 to-blue-700 p-7 text-white shadow-xl">
+              <div className="space-y-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 border border-white/20">
+                  <ShieldCheck className="h-6 w-6 text-white" />
+                </div>
+                <h2 className="text-xl font-extrabold leading-snug">
+                  Faculty Attendance Control
+                </h2>
+                <p className="text-xs text-blue-100 leading-relaxed">
+                  Manage subjects, scan classroom photos in seconds, and export
+                  ready-to-use Excel attendance sheets.
+                </p>
               </div>
 
-              <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-                <div className="text-center mb-6">
-                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 border border-blue-100">
-                    <Lock className="h-6 w-6" />
-                  </div>
-                  <h1 className="text-2xl font-extrabold text-slate-900">
-                    Teacher Login
-                  </h1>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Sign in to access your teacher portal.
-                  </p>
+              <div className="space-y-2.5 pt-4 border-t border-white/15 text-xs text-blue-100">
+                <div className="flex items-center gap-2">
+                  <ScanFace className="h-4 w-4 text-blue-200 shrink-0" />
+                  <span>Multi-face classroom AI scan</span>
                 </div>
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-blue-200 shrink-0" />
+                  <span>Interactive calendar records</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <FileSpreadsheet className="h-4 w-4 text-blue-200 shrink-0" />
+                  <span>One-click .xlsx export</span>
+                </div>
+              </div>
+            </div>
 
-                {authError && (
-                  <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                    {authError}
+            <div className="lg:col-span-3 rounded-3xl border border-blue-100 bg-white p-6 sm:p-7 shadow-sm flex flex-col justify-center">
+              {/* Clean Sign In / Create Account Switcher */}
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-blue-50 p-1 mb-5 border border-blue-100">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthError(null);
+                    setAuthMode("login");
+                  }}
+                  className={`rounded-lg py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                    authMode === "login"
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "text-slate-600 hover:text-blue-700"
+                  }`}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthError(null);
+                    setAuthMode("register");
+                  }}
+                  className={`rounded-lg py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                    authMode === "register"
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "text-slate-600 hover:text-blue-700"
+                  }`}
+                >
+                  Register
+                </button>
+              </div>
+
+              {authMode === "login" ? (
+                <>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100 shrink-0">
+                      <Lock className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h1 className="text-xl font-extrabold text-slate-900">
+                        Teacher Login
+                      </h1>
+                      <p className="text-xs text-slate-500">
+                        Sign in to access your teacher workspace.
+                      </p>
+                    </div>
                   </div>
-                )}
 
-                <form onSubmit={handleLogin} className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                      Username
-                    </label>
-                    <input
-                      type="text"
-                      value={loginUsername}
-                      onChange={(e) => setLoginUsername(e.target.value)}
-                      placeholder="Enter your username"
-                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                      required
-                    />
-                  </div>
+                  {authError && (
+                    <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+                      {authError}
+                    </div>
+                  )}
 
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                      Password
-                    </label>
-                    <input
-                      type="password"
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      placeholder="Enter your password"
-                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                      required
-                    />
-                  </div>
+                  <form onSubmit={handleLogin} className="space-y-3.5">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Username
+                      </label>
+                      <input
+                        type="text"
+                        value={loginUsername}
+                        onChange={(e) => setLoginUsername(e.target.value)}
+                        placeholder="Enter your username"
+                        className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                        required
+                      />
+                    </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-2">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Password
+                      </label>
+                      <input
+                        type="password"
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                        placeholder="Enter your password"
+                        className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                        required
+                      />
+                    </div>
+
                     <button
                       type="submit"
                       disabled={authLoading}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-blue-600/25 hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
                     >
                       {authLoading && (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       )}
-                      <span>Login</span>
+                      <span>Login to Portal</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthError(null);
-                        setAuthMode("register");
-                      }}
-                      className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                    >
-                      Register
-                    </button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100 shrink-0">
+                      <UserPlus className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h1 className="text-xl font-extrabold text-slate-900">
+                        Teacher Registration
+                      </h1>
+                      <p className="text-xs text-slate-500">
+                        Create your teacher account.
+                      </p>
+                    </div>
                   </div>
-                </form>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-8 mx-auto max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-              <div className="text-center mb-6">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100">
-                  <UserPlus className="h-6 w-6" />
-                </div>
-                <h1 className="text-2xl font-extrabold text-slate-900">
-                  Teacher Registration
-                </h1>
-                <p className="mt-1 text-sm text-slate-500">
-                  Create your teacher account.
-                </p>
-              </div>
 
-              {authError && (
-                <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                  {authError}
-                </div>
+                  {authError && (
+                    <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+                      {authError}
+                    </div>
+                  )}
+
+                  <form onSubmit={handleRegister} className="space-y-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Full Name
+                      </label>
+                      <input
+                        type="text"
+                        value={regName}
+                        onChange={(e) => setRegName(e.target.value)}
+                        placeholder="Enter your full name"
+                        className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Username
+                      </label>
+                      <input
+                        type="text"
+                        value={regUsername}
+                        onChange={(e) => setRegUsername(e.target.value)}
+                        placeholder="Choose a username"
+                        className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Password
+                      </label>
+                      <input
+                        type="password"
+                        value={regPassword}
+                        onChange={(e) => setRegPassword(e.target.value)}
+                        placeholder="Create a password"
+                        className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                        required
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={authLoading}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-blue-600/25 hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
+                    >
+                      {authLoading && (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      )}
+                      <span>Create Teacher Account</span>
+                    </button>
+                  </form>
+                </>
               )}
-
-              <form onSubmit={handleRegister} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    value={regName}
-                    onChange={(e) => setRegName(e.target.value)}
-                    placeholder="Enter your full name"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                    Username
-                  </label>
-                  <input
-                    type="text"
-                    value={regUsername}
-                    onChange={(e) => setRegUsername(e.target.value)}
-                    placeholder="Choose a username"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                    Password
-                  </label>
-                  <input
-                    type="password"
-                    value={regPassword}
-                    onChange={(e) => setRegPassword(e.target.value)}
-                    placeholder="Create a password"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                    required
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  <button
-                    type="submit"
-                    disabled={authLoading}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 cursor-pointer"
-                  >
-                    {authLoading && (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    )}
-                    <span>Register</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAuthError(null);
-                      setAuthMode("login");
-                    }}
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                  >
-                    Back to Login
-                  </button>
-                </div>
-              </form>
             </div>
-          )}
+          </div>
         </main>
 
         <Footer />
@@ -547,84 +602,68 @@ export default function TeacherPage() {
     );
   }
 
+  const totalStudentsCount = subjects.reduce(
+    (sum, s) => sum + (s.total_students || 0),
+    0
+  );
+  const totalClassesCount = subjects.reduce(
+    (sum, s) => sum + (s.total_classes || 0),
+    0
+  );
+
   // Authenticated Teacher Dashboard
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <Navbar
-        userRole="teacher"
+        variant="teacher"
         userName={teacher.name}
         onLogout={handleLogout}
+        teacherTab={activeTab}
+        onTeacherTabChange={setActiveTab}
       />
 
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
         {/* Hero Banner */}
-        <section className="flex flex-col sm:flex-row items-center justify-between gap-6 rounded-3xl bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 p-7 text-white shadow-lg">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-cyan-200">
+        <section className="flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-3xl bg-gradient-to-r from-blue-900 via-blue-800 to-blue-700 p-6 sm:p-8 text-white shadow-lg">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-blue-100">
               <Sparkles className="h-3.5 w-3.5" />
-              Teacher Portal
+              Teacher Dashboard
             </span>
-            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold">
+            <h1 className="text-2xl sm:text-3xl font-extrabold">
               Hello, {teacher.name}
             </h1>
-            <p className="mt-1 text-sm text-slate-300 max-w-xl">
+            <p className="text-sm text-blue-100 max-w-xl">
               Manage subjects, inspect attendance, and keep your classroom
               workflow running smoothly.
             </p>
           </div>
-          <div className="shrink-0 rounded-2xl bg-white/10 p-3 backdrop-blur-xs border border-white/15">
-            <Image
-              src="/images/teacherIcon.png"
-              alt="Teacher Portal"
-              width={96}
-              height={96}
-              className="h-20 w-20 object-contain"
-            />
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-center min-w-[90px]">
+              <div className="text-xl font-extrabold">{subjects.length}</div>
+              <div className="text-[11px] font-medium text-blue-100">
+                Subjects
+              </div>
+            </div>
+            <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-center min-w-[90px]">
+              <div className="text-xl font-extrabold">{totalStudentsCount}</div>
+              <div className="text-[11px] font-medium text-blue-100">
+                Students
+              </div>
+            </div>
+            <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-center min-w-[90px]">
+              <div className="text-xl font-extrabold">{totalClassesCount}</div>
+              <div className="text-[11px] font-medium text-blue-100">
+                Classes
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Navigation Tabs */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <button
-            onClick={() => setActiveTab("take_attendance")}
-            className={`inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition-all cursor-pointer ${
-              activeTab === "take_attendance"
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20"
-                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
-            }`}
-          >
-            <Camera className="h-4 w-4" />
-            <span>Take Attendance</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("manage_subjects")}
-            className={`inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition-all cursor-pointer ${
-              activeTab === "manage_subjects"
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20"
-                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
-            }`}
-          >
-            <BookOpen className="h-4 w-4" />
-            <span>Manage Subjects</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("attendance_record")}
-            className={`inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition-all cursor-pointer ${
-              activeTab === "attendance_record"
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20"
-                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
-            }`}
-          >
-            <ClipboardList className="h-4 w-4" />
-            <span>Attendance Records</span>
-          </button>
-        </div>
-
         {/* Tab 1: Take Attendance */}
         {activeTab === "take_attendance" && (
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-6">
+          <section className="rounded-3xl border border-blue-100 bg-white p-6 sm:p-8 shadow-xs space-y-6">
             <div>
               <h2 className="text-xl font-bold text-slate-900">
                 Take Attendance
@@ -637,18 +676,18 @@ export default function TeacherPage() {
 
             {subjectsLoading ? (
               <div className="flex items-center gap-2 text-sm text-slate-500 py-8 justify-center">
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
                 <span>Loading subjects…</span>
               </div>
             ) : subjects.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+              <div className="rounded-2xl border border-dashed border-blue-200 bg-blue-50/40 p-8 text-center">
                 <p className="text-sm font-medium text-slate-700">
                   You haven&apos;t created any subjects. Please create one to
                   begin!
                 </p>
                 <button
                   onClick={() => setActiveTab("manage_subjects")}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Go to Manage Subjects</span>
@@ -666,7 +705,7 @@ export default function TeacherPage() {
                       onChange={(e) =>
                         setSelectedSubjectId(Number(e.target.value))
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                     >
                       {subjects.map((sub) => (
                         <option key={sub.subject_id} value={sub.subject_id}>
@@ -679,7 +718,7 @@ export default function TeacherPage() {
                   <button
                     type="button"
                     onClick={() => setAddPhotoModalOpen(true)}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/70 px-4 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-100/80 transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-blue-300 bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
                   >
                     <ImagePlus className="h-4 w-4" />
                     <span>Add photos to analyze</span>
@@ -687,15 +726,26 @@ export default function TeacherPage() {
                 </div>
 
                 {photos.length > 0 && (
-                  <div className="space-y-3 pt-2 border-t border-slate-100">
-                    <h3 className="text-sm font-bold text-slate-800">
-                      Added Images ({photos.length})
-                    </h3>
+                  <div className="space-y-3 pt-4 border-t border-slate-100">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-slate-800">
+                        Added Images ({photos.length})
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={handleClearPhotos}
+                        disabled={analyzing}
+                        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Clear all</span>
+                      </button>
+                    </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                       {photos.map((photo, idx) => (
                         <div
                           key={photo.previewUrl}
-                          className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100"
+                          className="relative overflow-hidden rounded-2xl border border-blue-100 bg-slate-100"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -720,12 +770,22 @@ export default function TeacherPage() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={handleClearPhotos}
+                    disabled={photos.length === 0 || analyzing}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    <span>Clear all images</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={handleRunAnalyzer}
                     disabled={photos.length === 0 || analyzing}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm shadow-blue-600/25 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {analyzing ? (
                       <>
@@ -739,16 +799,6 @@ export default function TeacherPage() {
                       </>
                     )}
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={handleClearPhotos}
-                    disabled={photos.length === 0 || analyzing}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-sm font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    <span>Clear all images</span>
-                  </button>
                 </div>
               </>
             )}
@@ -758,9 +808,11 @@ export default function TeacherPage() {
         {/* Tab 2: Manage Subjects */}
         {activeTab === "manage_subjects" && (
           <section className="space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-blue-100 bg-white p-6 shadow-xs">
               <div>
-                <h2 className="text-xl font-bold text-slate-900">My Subjects</h2>
+                <h2 className="text-xl font-bold text-slate-900">
+                  My Subjects
+                </h2>
                 <p className="text-sm text-slate-500">
                   Create subjects and share class join codes or QR codes with
                   students.
@@ -769,7 +821,7 @@ export default function TeacherPage() {
               <button
                 type="button"
                 onClick={() => setCreateModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-blue-600/25 hover:bg-blue-700 cursor-pointer shrink-0"
               >
                 <Plus className="h-4 w-4" />
                 <span>Create New Subject</span>
@@ -802,7 +854,7 @@ export default function TeacherPage() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+              <div className="rounded-3xl border border-dashed border-blue-200 bg-white p-10 text-center text-slate-500">
                 <p className="font-semibold text-slate-700">
                   No subjects found.
                 </p>
@@ -817,26 +869,63 @@ export default function TeacherPage() {
         {/* Tab 3: Attendance Records */}
         {activeTab === "attendance_record" && (
           <section className="space-y-6">
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
-              <h2 className="text-xl font-bold text-slate-900 mb-4">
-                Attendance Records
-              </h2>
+            <div className="rounded-3xl border border-blue-100 bg-white p-6 sm:p-8 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Attendance Records
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500">
+                    Click any date in the calendar to view student attendance
+                    records.
+                  </p>
+                </div>
+
+                <div className="inline-flex items-center gap-1 rounded-xl bg-blue-50 p-1 border border-blue-100">
+                  <button
+                    type="button"
+                    onClick={() => setRecordsView("calendar")}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                      recordsView === "calendar"
+                        ? "bg-blue-600 text-white shadow-xs"
+                        : "text-slate-600 hover:text-blue-700"
+                    }`}
+                  >
+                    <Calendar className="h-3.5 w-3.5" />
+                    <span>Calendar</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRecordsView("table")}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                      recordsView === "table"
+                        ? "bg-blue-600 text-white shadow-xs"
+                        : "text-slate-600 hover:text-blue-700"
+                    }`}
+                  >
+                    <List className="h-3.5 w-3.5" />
+                    <span>List</span>
+                  </button>
+                </div>
+              </div>
 
               {recordsLoading ? (
                 <div className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500">
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
                   <span>Loading attendance records…</span>
                 </div>
+              ) : recordsView === "calendar" ? (
+                <AttendanceCalendar records={recordsSummary} />
               ) : recordsSummary.length === 0 ? (
-                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center">
+                <div className="rounded-2xl bg-blue-50/50 border border-blue-100 p-8 text-center">
                   <p className="text-sm font-medium text-slate-600">
                     No records found! Take attendance to see session logs here.
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-2xl border border-slate-200">
-                  <table className="min-w-full divide-y divide-slate-200 text-sm">
-                    <thead className="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                <div className="overflow-x-auto rounded-2xl border border-blue-100">
+                  <table className="min-w-full divide-y divide-blue-100 text-sm">
+                    <thead className="bg-blue-50/70 text-left text-xs font-bold uppercase tracking-wider text-blue-900">
                       <tr>
                         <th className="px-4 py-3.5">Time</th>
                         <th className="px-4 py-3.5">Subject</th>
@@ -848,7 +937,7 @@ export default function TeacherPage() {
                       {recordsSummary.map((row) => (
                         <tr
                           key={`${row.session_timestamp}-${row.subject_id}`}
-                          className="hover:bg-slate-50/80"
+                          className="hover:bg-blue-50/30"
                         >
                           <td className="px-4 py-3 font-medium text-slate-700 whitespace-nowrap">
                             {row.date}
@@ -856,7 +945,7 @@ export default function TeacherPage() {
                           <td className="px-4 py-3 font-semibold text-slate-900">
                             {row.subject_name}
                           </td>
-                          <td className="px-4 py-3 font-mono text-xs text-slate-600">
+                          <td className="px-4 py-3 font-mono text-xs text-blue-700">
                             {row.subject_code}
                           </td>
                           <td className="px-4 py-3 text-slate-700 whitespace-nowrap">
@@ -871,9 +960,9 @@ export default function TeacherPage() {
             </div>
 
             {/* Excel Export */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+            <div className="rounded-3xl border border-blue-100 bg-white p-6 sm:p-8 shadow-xs">
               <div className="flex items-center gap-2.5 mb-3">
-                <FileSpreadsheet className="h-5 w-5 text-emerald-600" />
+                <FileSpreadsheet className="h-5 w-5 text-blue-600" />
                 <h3 className="text-lg font-bold text-slate-900">
                   Select subject to download attendance
                 </h3>
@@ -888,7 +977,7 @@ export default function TeacherPage() {
                   <select
                     value={exportSubjectId}
                     onChange={(e) => setExportSubjectId(Number(e.target.value))}
-                    className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                   >
                     {subjects.map((sub) => (
                       <option key={sub.subject_id} value={sub.subject_id}>
@@ -901,7 +990,7 @@ export default function TeacherPage() {
                     type="button"
                     onClick={handleDownloadExcel}
                     disabled={exporting}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:from-emerald-700 hover:to-teal-700 disabled:opacity-60 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-blue-600/25 hover:bg-blue-700 disabled:opacity-60 cursor-pointer shrink-0"
                   >
                     {exporting ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -926,14 +1015,14 @@ export default function TeacherPage() {
         maxWidthClass="max-w-xl"
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+          <div className="grid grid-cols-2 gap-2 rounded-xl bg-blue-50 p-1 border border-blue-100">
             <button
               type="button"
               onClick={() => setPhotoTab("camera")}
               className={`inline-flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold transition-all cursor-pointer ${
                 photoTab === "camera"
-                  ? "bg-white text-blue-700 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "text-slate-600 hover:text-blue-700"
               }`}
             >
               <Camera className="h-4 w-4" />
@@ -944,8 +1033,8 @@ export default function TeacherPage() {
               onClick={() => setPhotoTab("upload")}
               className={`inline-flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold transition-all cursor-pointer ${
                 photoTab === "upload"
-                  ? "bg-white text-blue-700 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "text-slate-600 hover:text-blue-700"
               }`}
             >
               <Upload className="h-4 w-4" />
@@ -962,7 +1051,7 @@ export default function TeacherPage() {
               }}
             />
           ) : (
-            <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-10 text-center hover:border-blue-400 hover:bg-blue-50/40 transition-colors cursor-pointer">
+            <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/40 p-10 text-center hover:bg-blue-50 transition-colors cursor-pointer">
               <Upload className="h-9 w-9 text-blue-600 mb-3" />
               <span className="text-sm font-bold text-slate-800">
                 Choose image files (JPG, PNG, JPEG)
@@ -1002,13 +1091,32 @@ export default function TeacherPage() {
         open={analysisModalOpen}
         onClose={() => setAnalysisModalOpen(false)}
         title="Attendance Result"
-        subtitle="Please review attendance before confirming."
+        subtitle="Review or edit student attendance before confirming."
         maxWidthClass="max-w-2xl"
       >
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-2xl border border-slate-200">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-500">
+              {analysisResults.filter((r) => r.is_present).length} of{" "}
+              {analysisResults.length} marked Present
+            </span>
+            <button
+              type="button"
+              onClick={() => setEditingApproval((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold border transition-colors cursor-pointer ${
+                editingApproval
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
+              }`}
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+              <span>{editingApproval ? "Done Editing" : "Edit Status"}</span>
+            </button>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-blue-100">
+            <table className="min-w-full divide-y divide-blue-100 text-sm">
+              <thead className="bg-blue-50/70 text-left text-xs font-bold uppercase tracking-wider text-blue-900">
                 <tr>
                   <th className="px-4 py-3">Name</th>
                   <th className="px-4 py-3">ID</th>
@@ -1027,15 +1135,35 @@ export default function TeacherPage() {
                     </td>
                     <td className="px-4 py-2.5 text-slate-600">{row.Source}</td>
                     <td className="px-4 py-2.5">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                          row.is_present
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-rose-50 text-rose-700 border border-rose-200"
-                        }`}
-                      >
-                        {row.Status}
-                      </span>
+                      {editingApproval ? (
+                        <select
+                          value={row.is_present ? "present" : "absent"}
+                          onChange={(e) =>
+                            handleStatusChange(
+                              row.ID,
+                              e.target.value === "present"
+                            )
+                          }
+                          className={`rounded-lg border px-2.5 py-1 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600/20 ${
+                            row.is_present
+                              ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                              : "border-rose-300 bg-rose-50 text-rose-800"
+                          }`}
+                        >
+                          <option value="present">Present</option>
+                          <option value="absent">Absent</option>
+                        </select>
+                      ) : (
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            row.is_present
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : "bg-rose-50 text-rose-700 border border-rose-200"
+                          }`}
+                        >
+                          {row.Status}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -1055,10 +1183,10 @@ export default function TeacherPage() {
               type="button"
               onClick={handleConfirmAttendance}
               disabled={savingAttendance}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-bold text-white hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
             >
               {savingAttendance && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>Confirm &amp; Save</span>
+              <span>Confirm &amp; Approve</span>
             </button>
           </div>
         </div>
@@ -1081,7 +1209,7 @@ export default function TeacherPage() {
               value={newSubCode}
               onChange={(e) => setNewSubCode(e.target.value)}
               placeholder="e.g. CS101"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               required
             />
           </div>
@@ -1094,7 +1222,7 @@ export default function TeacherPage() {
               value={newSubName}
               onChange={(e) => setNewSubName(e.target.value)}
               placeholder="e.g. Computer Science"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               required
             />
           </div>
@@ -1107,7 +1235,7 @@ export default function TeacherPage() {
               value={newSubSection}
               onChange={(e) => setNewSubSection(e.target.value)}
               placeholder="e.g. A"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               required
             />
           </div>
@@ -1115,7 +1243,7 @@ export default function TeacherPage() {
           <button
             type="submit"
             disabled={creatingSubject}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-bold text-white hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
           >
             {creatingSubject && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>Create Subject</span>
@@ -1189,7 +1317,7 @@ export default function TeacherPage() {
               </p>
             </div>
 
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-blue-100 bg-blue-50/40 p-4">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                 Scan to Join
               </p>
@@ -1197,7 +1325,7 @@ export default function TeacherPage() {
               <img
                 src={shareData.qr_code_base64}
                 alt="Class QR Code"
-                className="h-44 w-44 rounded-xl bg-white p-2 border border-slate-200"
+                className="h-44 w-44 rounded-xl bg-white p-2 border border-blue-100"
               />
             </div>
           </div>

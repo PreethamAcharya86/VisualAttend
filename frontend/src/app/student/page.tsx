@@ -1,14 +1,12 @@
 "use client";
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowLeft,
-  Camera,
+  BookX,
   Loader2,
   Plus,
+  ScanFace,
   Sparkles,
   Trash2,
   UserPlus,
@@ -255,42 +253,36 @@ function StudentContent() {
     }
   };
 
-  // Unauthenticated Face Scan Login View
+  // Unauthenticated Face Scan Login View (compact single-page layout, no upload button, live movement check)
   if (!student) {
     return (
-      <div className="min-h-screen flex flex-col bg-slate-50">
-        <Navbar hideActions />
+      <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+        <Navbar variant="student" />
 
-        <main className="flex-1 mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-          <Link
-            href="/choose"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back</span>
-          </Link>
-
-          <div className="mt-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 border border-blue-100">
-              <Camera className="h-6 w-6" />
+        <main className="flex-1 mx-auto w-full max-w-xl px-4 py-5 sm:px-6 flex flex-col justify-center">
+          <div className="text-center mb-4">
+            <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm shadow-blue-600/25">
+              <ScanFace className="h-5 w-5" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
               Student Face Scan Login
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Position your face clearly in the camera frame to log in.
+            <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+              Move your head slightly to verify liveness, then scan your face.
             </p>
           </div>
 
-          <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-5">
+          <div className="rounded-3xl border border-blue-100 bg-white p-5 shadow-sm space-y-4">
             <CameraCapture
               captureLabel={scanning ? "Scanning face…" : "Scan Face to Login"}
               disabled={scanning}
+              allowUpload={false}
+              requireMovement={true}
               onCapture={handleFaceCapture}
             />
 
             {scanning && (
-              <div className="flex items-center justify-center gap-2 rounded-xl bg-blue-50 border border-blue-100 py-3 text-sm font-semibold text-blue-700">
+              <div className="flex items-center justify-center gap-2 rounded-xl bg-blue-50 border border-blue-100 py-2.5 text-sm font-semibold text-blue-700">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span>Scanning face…</span>
               </div>
@@ -298,12 +290,12 @@ function StudentContent() {
 
             {scanMessage && (
               <div
-                className={`rounded-xl px-4 py-3 text-sm font-medium border ${
+                className={`rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium border ${
                   scanMessage.type === "warning"
                     ? "bg-amber-50 border-amber-200 text-amber-800"
                     : scanMessage.type === "error"
                     ? "bg-rose-50 border-rose-200 text-rose-700"
-                    : "bg-sky-50 border-sky-200 text-sky-800"
+                    : "bg-blue-50 border-blue-200 text-blue-800"
                 }`}
               >
                 {scanMessage.text}
@@ -313,42 +305,42 @@ function StudentContent() {
             {showRegistration && (
               <form
                 onSubmit={handleRegisterStudent}
-                className="rounded-2xl border border-blue-200 bg-blue-50/40 p-6 space-y-4"
+                className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 space-y-3"
               >
-                <div className="text-center">
-                  <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
-                    <UserPlus className="h-5 w-5" />
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white shrink-0">
+                    <UserPlus className="h-4 w-4" />
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900">
-                    New Student Registration
-                  </h2>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    Enter your name to register your face.
-                  </p>
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900">
+                      New Student Registration
+                    </h2>
+                    <p className="text-xs text-slate-600">
+                      Enter your full name to register your face.
+                    </p>
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                    Full Name
-                  </label>
+                <div className="flex flex-col sm:flex-row gap-2.5">
                   <input
                     type="text"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="Enter your full name"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                     required
                   />
+                  <button
+                    type="submit"
+                    disabled={registering}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60 cursor-pointer shrink-0"
+                  >
+                    {registering && (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    )}
+                    <span>Create Account</span>
+                  </button>
                 </div>
-
-                <button
-                  type="submit"
-                  disabled={registering}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-bold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 cursor-pointer"
-                >
-                  {registering && <Loader2 className="h-4 w-4 animate-spin" />}
-                  <span>Create Account</span>
-                </button>
               </form>
             )}
           </div>
@@ -359,44 +351,56 @@ function StudentContent() {
     );
   }
 
+  const totalClasses = subjects.reduce((s, item) => s + item.total, 0);
+  const totalAttended = subjects.reduce((s, item) => s + item.attended, 0);
+  const overallPct =
+    totalClasses > 0 ? Math.round((totalAttended / totalClasses) * 100) : 0;
+
   // Authenticated Student Dashboard
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <Navbar
-        userRole="student"
+        variant="student"
         userName={student.name}
         onLogout={handleLogout}
+        onStudentEnrollClick={() => setEnrollModalOpen(true)}
       />
 
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+      <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 lg:px-8 space-y-6">
         {/* Student Hero */}
-        <section className="flex flex-col sm:flex-row items-center justify-between gap-6 rounded-3xl bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 p-7 text-white shadow-lg">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-cyan-200">
+        <section className="flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-3xl bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 p-6 sm:p-8 text-white shadow-lg">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-blue-50">
               <Sparkles className="h-3.5 w-3.5" />
-              Student Portal
+              Student Dashboard
             </span>
-            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold">
+            <h1 className="text-2xl sm:text-3xl font-extrabold">
               Hello, {student.name}
             </h1>
-            <p className="mt-1 text-sm text-slate-300 max-w-xl">
+            <p className="text-sm text-blue-100 max-w-xl">
               Your enrolled subjects and live attendance progress are ready to
               review.
             </p>
           </div>
-          <div className="shrink-0 rounded-2xl bg-white/10 p-3 backdrop-blur-xs border border-white/15">
-            <Image
-              src="/images/student_dashboard.png"
-              alt="Student Dashboard"
-              width={96}
-              height={96}
-              className="h-20 w-20 object-contain"
-            />
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="rounded-2xl bg-white/15 border border-white/20 px-4 py-2.5 text-center min-w-[95px]">
+              <div className="text-xl font-extrabold">{subjects.length}</div>
+              <div className="text-[11px] font-medium text-blue-50">
+                Enrolled
+              </div>
+            </div>
+            <div className="rounded-2xl bg-white/15 border border-white/20 px-4 py-2.5 text-center min-w-[95px]">
+              <div className="text-xl font-extrabold">{overallPct}%</div>
+              <div className="text-[11px] font-medium text-blue-50">
+                Attendance
+              </div>
+            </div>
           </div>
         </section>
 
         {/* Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-blue-100 bg-white p-6 shadow-xs">
           <div>
             <h2 className="text-xl font-bold text-slate-900">My Subjects</h2>
             <p className="text-sm text-slate-500">
@@ -406,7 +410,7 @@ function StudentContent() {
           <button
             type="button"
             onClick={() => setEnrollModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-blue-600/25 hover:bg-blue-700 cursor-pointer shrink-0"
           >
             <Plus className="h-4 w-4" />
             <span>Enroll in Class</span>
@@ -416,18 +420,14 @@ function StudentContent() {
         {/* Subjects Grid or Empty State */}
         {loadingSubjects ? (
           <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500">
-            <Loader2 className="h-5 w-5 animate-spin" />
+            <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
             <span>Loading subjects…</span>
           </div>
         ) : subjects.length === 0 ? (
-          <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-xs">
-            <Image
-              src="/images/not_found_img.png"
-              alt="No enrolled subjects"
-              width={240}
-              height={240}
-              className="mx-auto h-48 w-auto object-contain"
-            />
+          <div className="rounded-3xl border border-blue-100 bg-white p-10 text-center shadow-xs">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 border border-blue-100">
+              <BookX className="h-8 w-8" />
+            </div>
             <h3 className="mt-4 text-lg font-bold text-slate-800">
               No subjects enrolled yet
             </h3>
@@ -450,6 +450,7 @@ function StudentContent() {
                   code={sub.subject_code}
                   section={sub.section}
                   badge={`${pct}% Attendance`}
+                  progressPercent={pct}
                   stats={[
                     { label: "Total Classes", value: sub.total },
                     { label: "Attended", value: sub.attended },
@@ -488,14 +489,14 @@ function StudentContent() {
               value={enrollCode}
               onChange={(e) => setEnrollCode(e.target.value)}
               placeholder="Enter class code"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               required
             />
           </div>
           <button
             type="submit"
             disabled={enrolling}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-bold text-white hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
           >
             {enrolling && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>Enroll Now</span>
@@ -527,7 +528,7 @@ function StudentContent() {
             <button
               type="button"
               onClick={() => setUnenrollTarget(null)}
-              className="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-bold text-white hover:from-blue-700 hover:to-indigo-700 cursor-pointer"
+              className="rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white hover:bg-blue-700 cursor-pointer"
             >
               Cancel
             </button>
@@ -546,7 +547,7 @@ function StudentContent() {
             You have been invited to join a class.
             <br />
             Class code:{" "}
-            <code className="rounded-md bg-slate-100 px-2 py-0.5 font-bold text-slate-900">
+            <code className="rounded-md bg-blue-50 border border-blue-100 px-2 py-0.5 font-bold text-blue-800">
               {autoEnrollCode}
             </code>
             <br />
@@ -558,7 +559,7 @@ function StudentContent() {
               type="button"
               onClick={handleAutoEnrollConfirm}
               disabled={autoEnrolling}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-bold text-white hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
             >
               {autoEnrolling && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Enroll Now</span>

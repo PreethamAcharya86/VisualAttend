@@ -270,6 +270,30 @@ def api_get_teacher_attendance_records(teacher_id: int):
     try:
         records = get_attendance_for_teacher(teacher_id) or []
         summary = build_attendance_summary(records)
+
+        # Group student-level records by (session_timestamp, subject_id)
+        session_students = {}
+        for record in records:
+            ts = record.get("timestamp")
+            if not ts:
+                continue
+            subject = record.get("subjects") or {}
+            sid = subject.get("subject_id", record.get("subject_id"))
+            key = (ts.split(".", 1)[0], str(sid))
+            student_info = record.get("students") or {}
+            session_students.setdefault(key, []).append({
+                "student_id": record.get("student_id"),
+                "name": student_info.get("name") or f"Student #{record.get('student_id')}",
+                "is_present": bool(record.get("is_present", False)),
+            })
+
+        for row in summary:
+            key = (row["session_timestamp"], str(row["subject_id"]))
+            row["students"] = sorted(
+                session_students.get(key, []),
+                key=lambda s: str(s["name"]).casefold(),
+            )
+
         return {"summary": summary, "total_records": len(records)}
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))

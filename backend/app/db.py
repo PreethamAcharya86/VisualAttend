@@ -228,7 +228,7 @@ def create_attendance(logs: list):
 def get_attendance_for_teacher(teacher_id: int):
     query = (
         supabase.table("attendance_logs")
-        .select("*, subjects!inner(*)")
+        .select("*, subjects!inner(*), students(student_id, name)")
         .eq("subjects.teacher_id", teacher_id)
     )
     response = safe_execute(query)
