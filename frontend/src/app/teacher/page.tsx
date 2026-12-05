@@ -28,6 +28,7 @@ import { Modal } from "@/components/Modal";
 import { CameraCapture } from "@/components/CameraCapture";
 import { SubjectCard } from "@/components/SubjectCard";
 import { AttendanceCalendar } from "@/components/AttendanceCalendar";
+import { CustomSelect } from "@/components/CustomSelect";
 import { useToast } from "@/components/ToastContext";
 import {
   AttendanceAnalysisRow,
@@ -700,19 +701,16 @@ export default function TeacherPage() {
                     <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                       Select Subject
                     </label>
-                    <select
-                      value={selectedSubjectId}
-                      onChange={(e) =>
-                        setSelectedSubjectId(Number(e.target.value))
-                      }
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-                    >
-                      {subjects.map((sub) => (
-                        <option key={sub.subject_id} value={sub.subject_id}>
-                          {sub.name} : {sub.subject_code}
-                        </option>
-                      ))}
-                    </select>
+                    <CustomSelect
+                      ariaLabel="Select Subject"
+                      value={String(selectedSubjectId)}
+                      onChange={(val) => setSelectedSubjectId(Number(val))}
+                      fullWidth
+                      options={subjects.map((sub) => ({
+                        value: String(sub.subject_id),
+                        label: `${sub.name} : ${sub.subject_code}`,
+                      }))}
+                    />
                   </div>
 
                   <button
@@ -923,7 +921,7 @@ export default function TeacherPage() {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-2xl border border-blue-100">
+                <div className={`overflow-x-auto rounded-2xl border border-blue-100 ${editingApproval ? "pb-20" : ""}`}>
                   <table className="min-w-full divide-y divide-blue-100 text-sm">
                     <thead className="bg-blue-50/70 text-left text-xs font-bold uppercase tracking-wider text-blue-900">
                       <tr>
@@ -974,17 +972,17 @@ export default function TeacherPage() {
                 </p>
               ) : (
                 <div className="flex flex-col sm:flex-row gap-3">
-                  <select
-                    value={exportSubjectId}
-                    onChange={(e) => setExportSubjectId(Number(e.target.value))}
-                    className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-                  >
-                    {subjects.map((sub) => (
-                      <option key={sub.subject_id} value={sub.subject_id}>
-                        {sub.name} ({sub.subject_code})
-                      </option>
-                    ))}
-                  </select>
+                  <CustomSelect
+                    ariaLabel="Select subject to download attendance"
+                    value={String(exportSubjectId)}
+                    onChange={(val) => setExportSubjectId(Number(val))}
+                    className="flex-1"
+                    fullWidth
+                    options={subjects.map((sub) => ({
+                      value: String(sub.subject_id),
+                      label: `${sub.name} (${sub.subject_code})`,
+                    }))}
+                  />
 
                   <button
                     type="button"
@@ -1114,7 +1112,7 @@ export default function TeacherPage() {
             </button>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-blue-100">
+          <div className={`overflow-x-auto rounded-2xl border border-blue-100 ${editingApproval ? "pb-20" : ""}`}>
             <table className="min-w-full divide-y divide-blue-100 text-sm">
               <thead className="bg-blue-50/70 text-left text-xs font-bold uppercase tracking-wider text-blue-900">
                 <tr>
@@ -1136,23 +1134,32 @@ export default function TeacherPage() {
                     <td className="px-4 py-2.5 text-slate-600">{row.Source}</td>
                     <td className="px-4 py-2.5">
                       {editingApproval ? (
-                        <select
+                        <CustomSelect
+                          ariaLabel={`Attendance status for ${row.Name}`}
                           value={row.is_present ? "present" : "absent"}
-                          onChange={(e) =>
-                            handleStatusChange(
-                              row.ID,
-                              e.target.value === "present"
-                            )
+                          onChange={(val) =>
+                            handleStatusChange(row.ID, val === "present")
                           }
-                          className={`rounded-lg border px-2.5 py-1 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600/20 ${
+                          size="xs"
+                          align="right"
+                          buttonClassName={
                             row.is_present
-                              ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                              : "border-rose-300 bg-rose-50 text-rose-800"
-                          }`}
-                        >
-                          <option value="present">Present</option>
-                          <option value="absent">Absent</option>
-                        </select>
+                              ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                              : "border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100"
+                          }
+                          options={[
+                            {
+                              value: "present",
+                              label: "Present",
+                              dotColor: "#10b981",
+                            },
+                            {
+                              value: "absent",
+                              label: "Absent",
+                              dotColor: "#ef4444",
+                            },
+                          ]}
+                        />
                       ) : (
                         <span
                           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${

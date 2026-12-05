@@ -27,6 +27,7 @@ import {
   Zap,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { ThemeDropdown } from "@/components/ThemeDropdown";
 
 const STEPS = [
   {
@@ -145,6 +146,9 @@ function HomeContent() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <div className="hidden sm:block">
+              <ThemeDropdown />
+            </div>
             <Link
               href="/choose"
               className="btn-modern hidden md:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2 text-sm font-bold text-white shadow-sm shadow-blue-600/25"
@@ -213,6 +217,9 @@ function HomeContent() {
             <span>Get Started</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
+          <div className="pt-2 border-t border-blue-100">
+            <ThemeDropdown fullWidth />
+          </div>
         </div>
       </header>
 
@@ -702,25 +709,39 @@ function HomeContent() {
 
       {/* ===================== FOOTER ===================== */}
       <footer className="mt-auto border-t border-blue-100 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-center text-sm text-slate-500 sm:flex-row sm:px-6 sm:text-left lg:px-8">
+          <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2">
             <span className="font-bold text-slate-900">
               Visual<span className="text-blue-600">Attend</span>
             </span>
-            <span className="text-slate-300">·</span>
-            <span>AI-Powered Classroom Attendance</span>
+            <span className="hidden sm:inline text-slate-300">·</span>
+            <span className="text-xs sm:text-sm">
+              AI-Powered Classroom Attendance
+            </span>
           </div>
-          <div className="flex items-center gap-6 text-xs sm:text-sm font-medium">
-            <Link href="/choose" className="hover:text-blue-600">
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs sm:text-sm font-medium sm:justify-end"
+          >
+            <Link
+              href="/choose"
+              className="rounded-lg px-2.5 py-1.5 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+            >
               Choose Role
             </Link>
-            <Link href="/teacher" className="hover:text-blue-600">
+            <Link
+              href="/teacher"
+              className="rounded-lg px-2.5 py-1.5 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+            >
               Teacher Portal
             </Link>
-            <Link href="/student" className="hover:text-blue-600">
+            <Link
+              href="/student"
+              className="rounded-lg px-2.5 py-1.5 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+            >
               Student Portal
             </Link>
-          </div>
+          </nav>
         </div>
       </footer>
     </div>

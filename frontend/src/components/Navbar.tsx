@@ -398,43 +398,45 @@ export function Navbar({
           <BrandLogo />
         </Link>
 
-        <nav className="hidden md:flex items-center gap-3">
-          <Link
-            href="/"
-            className="btn-modern inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-          >
-            <Home className="h-4 w-4" />
-            <span>Home</span>
-          </Link>
-          <Link
-            href="/student"
-            className="btn-modern inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100"
-          >
-            <GraduationCap className="h-4 w-4" />
-            <span>Student</span>
-          </Link>
-          <Link
-            href="/teacher"
-            className="btn-modern inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-3.5 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:from-blue-700 hover:to-blue-800"
-          >
-            <UserCheck className="h-4 w-4" />
-            <span>Teacher</span>
-          </Link>
-        </nav>
+        <div className="flex items-center gap-2.5">
+          <nav className="hidden md:flex items-center gap-3">
+            <Link
+              href="/"
+              className="btn-modern inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <Home className="h-4 w-4" />
+              <span>Home</span>
+            </Link>
+            <Link
+              href="/student"
+              className="btn-modern inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+            >
+              <GraduationCap className="h-4 w-4" />
+              <span>Student</span>
+            </Link>
+            <Link
+              href="/teacher"
+              className="btn-modern inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-3.5 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:from-blue-700 hover:to-blue-800"
+            >
+              <UserCheck className="h-4 w-4" />
+              <span>Teacher</span>
+            </Link>
+          </nav>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((p) => !p)}
-          className="md:hidden inline-flex items-center justify-center rounded-xl border border-blue-200 bg-blue-50 p-2 text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? (
-            <X className="h-5 w-5" />
-          ) : (
-            <Menu className="h-5 w-5" />
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((p) => !p)}
+            className="md:hidden inline-flex items-center justify-center rounded-xl border border-blue-200 bg-blue-50 p-2 text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Overlay Animated Hamburger Drawer */}
