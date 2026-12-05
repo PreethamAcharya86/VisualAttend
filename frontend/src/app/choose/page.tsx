@@ -14,11 +14,11 @@ import { Footer } from "@/components/Footer";
 
 export default function ChooseRolePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 bg-grid-blue">
       <Navbar variant="public" />
 
       <main className="flex-1 mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 flex flex-col justify-center">
-        <div className="text-center max-w-xl mx-auto">
+        <div className="text-center max-w-xl mx-auto animate-fade-in-up">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700">
             <ScanFace className="h-3.5 w-3.5" />
             Portal Selection
@@ -31,9 +31,9 @@ export default function ChooseRolePage() {
           </p>
         </div>
 
-        <div className="mt-7 grid gap-5 md:grid-cols-2 animate-fade-in-up">
+        <div className="mt-7 grid gap-5 md:grid-cols-2 animate-fade-in-up animate-delay-1">
           {/* Student Card */}
-          <div className="group hover-card flex flex-col justify-between rounded-2xl border border-blue-100 bg-white p-6">
+          <div className="group aesthetic-card flex flex-col justify-between rounded-2xl border border-blue-100 bg-white/95 backdrop-blur-sm p-6">
             <div>
               <div className="flex items-center gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-600/25 group-hover:scale-105 transition-transform">
@@ -85,7 +85,7 @@ export default function ChooseRolePage() {
           </div>
 
           {/* Teacher Card */}
-          <div className="group hover-card flex flex-col justify-between rounded-2xl border border-blue-100 bg-white p-6">
+          <div className="group aesthetic-card flex flex-col justify-between rounded-2xl border border-blue-100 bg-white/95 backdrop-blur-sm p-6">
             <div>
               <div className="flex items-center gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-900 text-white shadow-md shadow-blue-900/25 group-hover:scale-105 transition-transform">
