@@ -2,11 +2,12 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   BarChart3,
+  BookOpen,
+  Calendar,
   Camera,
   Check,
   CheckCircle2,
@@ -18,50 +19,77 @@ import {
   Menu,
   QrCode,
   ScanFace,
+  ShieldCheck,
   Sparkles,
   UserCheck,
+  Users,
   X,
   Zap,
 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const STEPS = [
   {
     num: "01",
     title: "Create Subject & Share Join Code",
     desc: "Teachers create a class in seconds and share a unique subject code or scannable QR code with students.",
-    image: "/images/Screenshot-1.png",
-    alt: "Create subject and share class link",
+    icon: QrCode,
+    highlights: ["Unique Subject Code", "Instant QR Generation", "One-Click Join Link"],
   },
   {
     num: "02",
     title: "Students Enroll with Face Scan",
-    desc: "Students scan their face once using the webcam with liveness verification and enroll in classes.",
-    image: "/images/Screenshot-2.png",
-    alt: "Student face scan login and dashboard",
+    desc: "Students verify live face movement via webcam, register once, and enroll in classes.",
+    icon: ScanFace,
+    highlights: ["Live Movement Check", "128D Facial Embedding", "No Passwords Needed"],
   },
   {
     num: "03",
     title: "Capture or Upload Classroom Photos",
     desc: "Teachers take live classroom photos or upload multiple images at once for instant multi-face AI scanning.",
-    image: "/images/Screenshot-3.png",
-    alt: "Take attendance with classroom photos",
+    icon: Camera,
+    highlights: ["Multi-Photo Batching", "Multi-Face Detection", "Manual Edit & Approval"],
   },
   {
     num: "04",
-    title: "Review, Calendar & Excel Reports",
-    desc: "Edit or approve recognized students, inspect monthly calendar records, and export formatted Excel sheets.",
-    image: "/images/Screenshot-4.png",
-    alt: "Attendance records and Excel export",
+    title: "Review Calendar & Export Excel",
+    desc: "Inspect monthly calendar records by clicking any date and download formatted Excel attendance sheets.",
+    icon: Calendar,
+    highlights: ["Interactive Calendar", "Per-Student Status", ".xlsx Sheet Export"],
   },
 ];
 
-const GALLERY_ITEMS = [
-  { src: "/images/Screenshot1.png", label: "VisualAttend Overview" },
-  { src: "/images/Screenshot-1.png", label: "Role & Portal Selection" },
-  { src: "/images/Screenshot-2.png", label: "Student Face Scan & Dashboard" },
-  { src: "/images/Screenshot-3.png", label: "AI Classroom Photo Analyzer" },
-  { src: "/images/Screenshot-4.png", label: "Attendance Records & Excel Export" },
-  { src: "/images/Screenshot-5.png", label: "Subject Management & QR Sharing" },
+const CAPABILITIES = [
+  {
+    icon: ScanFace,
+    title: "Biometric Face Login",
+    subtitle: "Liveness-verified student access",
+  },
+  {
+    icon: Camera,
+    title: "Batch Photo Scanner",
+    subtitle: "Analyze entire classrooms at once",
+  },
+  {
+    icon: QrCode,
+    title: "QR Class Enrollment",
+    subtitle: "Scan or enter code to join",
+  },
+  {
+    icon: Calendar,
+    title: "Monthly Calendar View",
+    subtitle: "Click any day for student logs",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Teacher Approval Edit",
+    subtitle: "Override Present/Absent anytime",
+  },
+  {
+    icon: FileSpreadsheet,
+    title: "Excel Matrix Export",
+    subtitle: "Download clean .xlsx reports",
+  },
 ];
 
 function HomeContent() {
@@ -78,24 +106,15 @@ function HomeContent() {
     }
   }, [joinCode, router]);
 
+  const ActiveStepIcon = STEPS[activeStep].icon;
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* ===================== NAVBAR ===================== */}
       <header className="sticky top-0 z-40 w-full border-b border-blue-100 bg-white/95 backdrop-blur-md shadow-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 p-1.5 shadow-sm shadow-blue-600/25">
-              <Image
-                src="/images/icon.png"
-                alt="VisualAttend"
-                width={24}
-                height={24}
-                className="object-contain"
-              />
-            </div>
-            <span className="text-lg font-extrabold tracking-tight text-slate-900">
-              Visual<span className="text-blue-600">Attend</span>
-            </span>
+          <Link href="/" className="focus:outline-none">
+            <BrandLogo />
           </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
@@ -112,10 +131,10 @@ function HomeContent() {
               How it Works
             </a>
             <a
-              href="#screenshots"
+              href="#modules"
               className="hover:text-blue-600 transition-colors"
             >
-              Gallery
+              Capabilities
             </a>
             <a href="#roles" className="hover:text-blue-600 transition-colors">
               Roles
@@ -125,7 +144,7 @@ function HomeContent() {
           <div className="flex items-center gap-2.5">
             <Link
               href="/choose"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-sm shadow-blue-600/25 hover:bg-blue-700 transition-colors"
+              className="btn-modern hidden md:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2 text-sm font-bold text-white shadow-sm shadow-blue-600/25 hover:from-blue-700 hover:to-blue-800"
             >
               <span>Get Started</span>
               <ArrowRight className="h-4 w-4" />
@@ -134,8 +153,9 @@ function HomeContent() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((p) => !p)}
-              className="md:hidden inline-flex items-center justify-center rounded-xl border border-blue-200 bg-blue-50 p-2 text-blue-700 hover:bg-blue-100 cursor-pointer"
+              className="md:hidden inline-flex items-center justify-center rounded-xl border border-blue-200 bg-blue-50 p-2 text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" />
@@ -146,88 +166,93 @@ function HomeContent() {
           </div>
         </div>
 
-        {mobileMenuOpen && (
-          <div className="md:hidden border-t border-blue-100 bg-white px-4 py-3 space-y-1.5 shadow-lg">
-            <a
-              href="#features"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50"
-            >
-              Features
-            </a>
-            <a
-              href="#how-it-works"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50"
-            >
-              How it Works
-            </a>
-            <a
-              href="#screenshots"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50"
-            >
-              Gallery
-            </a>
-            <a
-              href="#roles"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50"
-            >
-              Roles
-            </a>
-            <Link
-              href="/choose"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2.5 text-sm font-bold text-white"
-            >
-              <span>Get Started</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        )}
+        {/* Overlay Animated Hamburger Drawer */}
+        <div
+          className={`md:hidden absolute left-0 right-0 top-full z-50 border-t border-blue-100 bg-white/95 backdrop-blur-xl px-4 py-3 space-y-1.5 shadow-xl transition-all duration-200 ease-out origin-top ${
+            mobileMenuOpen
+              ? "opacity-100 translate-y-0 scale-y-100 pointer-events-auto"
+              : "opacity-0 -translate-y-2 scale-y-95 pointer-events-none"
+          }`}
+        >
+          <a
+            href="#features"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50"
+          >
+            Features
+          </a>
+          <a
+            href="#how-it-works"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50"
+          >
+            How it Works
+          </a>
+          <a
+            href="#modules"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50"
+          >
+            Capabilities
+          </a>
+          <a
+            href="#roles"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50"
+          >
+            Roles
+          </a>
+          <Link
+            href="/choose"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2.5 text-sm font-bold text-white"
+          >
+            <span>Get Started</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </header>
 
       {/* ===================== HERO ===================== */}
       <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/90 via-white to-slate-50 border-b border-blue-100">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <div className="space-y-6 text-center lg:text-left">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            <div className="space-y-6 text-center lg:text-left animate-fade-in-up">
               <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 shadow-xs">
                 <Sparkles className="h-3.5 w-3.5 text-blue-600" />
                 <span>AI-Powered Attendance</span>
               </div>
 
-              <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl leading-[1.12]">
+              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl leading-[1.12]">
                 Attendance,
                 <br />
                 Reimagined with{" "}
                 <span className="text-blue-600">AI &amp; Face Recognition</span>
               </h1>
 
-              <p className="mx-auto max-w-xl text-base text-slate-600 sm:text-lg lg:mx-0 leading-relaxed">
+              <p className="mx-auto max-w-xl text-sm sm:text-lg text-slate-600 lg:mx-0 leading-relaxed">
                 VisualAttend is a fast, modern classroom attendance system built
                 for schools and colleges. Teachers scan classroom photos in
                 seconds — AI handles the rest instantly.
               </p>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-1">
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
                 <Link
                   href="/choose"
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm sm:text-base font-bold text-white shadow-md shadow-blue-600/25 hover:bg-blue-700 transition-all"
+                  className="btn-modern inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-3.5 text-sm sm:text-base font-bold text-white shadow-md shadow-blue-600/25 hover:from-blue-700 hover:to-blue-800"
                 >
                   <span>Start Managing Attendance Now</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a
                   href="#how-it-works"
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-6 py-3.5 text-sm sm:text-base font-bold text-blue-700 hover:bg-blue-50 transition-all"
+                  className="btn-modern inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-6 py-3.5 text-sm sm:text-base font-bold text-blue-700 hover:bg-blue-50"
                 >
                   <span>See How It Works</span>
                 </a>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-2 text-xs font-semibold text-slate-600">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs font-semibold text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-blue-600" />
                   Multi-face recognition
@@ -243,55 +268,68 @@ function HomeContent() {
               </div>
             </div>
 
-            <div className="relative flex items-center justify-center">
-              <div className="relative w-full max-w-xl rounded-3xl border border-blue-200 bg-white p-3.5 shadow-xl shadow-blue-900/10">
-                <div className="flex items-center justify-between px-2 pb-2.5 border-b border-slate-100">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+            {/* Icon-Driven Hero Visual Card (No Demo Images) */}
+            <div className="relative flex items-center justify-center animate-fade-in-up">
+              <div className="relative w-full max-w-lg rounded-3xl border border-blue-200 bg-white p-5 sm:p-6 shadow-xl shadow-blue-900/10 animate-float-slow">
+                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
+                      <ScanFace className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">
+                        AI Vision Engine
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        128D Facial Embedding Pipeline
+                      </p>
+                    </div>
                   </div>
-                  <span className="rounded-md bg-blue-50 border border-blue-100 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-blue-700">
-                    visualattend.app
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    Active
                   </span>
                 </div>
 
-                <div className="mt-2.5 overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/Screenshot1.png"
-                    alt="VisualAttend AI Classroom Attendance Dashboard"
-                    className="w-full h-auto object-cover"
-                  />
-                </div>
-
-                <div className="mt-3 grid grid-cols-2 gap-2.5">
-                  <div className="flex items-center gap-2.5 rounded-xl border border-blue-100 bg-blue-50/70 px-3 py-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white shrink-0">
-                      <CheckCircle2 className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 truncate">
-                        Attendance Marked
-                      </p>
-                      <p className="text-[11px] text-slate-500 truncate">
-                        Instant roster sync
-                      </p>
-                    </div>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-4 hover:bg-blue-100/60 transition-colors">
+                    <Camera className="h-6 w-6 text-blue-600 mb-2" />
+                    <p className="text-sm font-bold text-slate-900">
+                      Classroom Scan
+                    </p>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      Batch multi-face detection
+                    </p>
                   </div>
 
-                  <div className="flex items-center gap-2.5 rounded-xl border border-blue-100 bg-blue-50/70 px-3 py-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-900 text-white shrink-0">
-                      <ScanFace className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 truncate">
-                        AI Face Engine
-                      </p>
-                      <p className="text-[11px] text-slate-500 truncate">
-                        128D embeddings
-                      </p>
-                    </div>
+                  <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-4 hover:bg-blue-100/60 transition-colors">
+                    <Users className="h-6 w-6 text-blue-700 mb-2" />
+                    <p className="text-sm font-bold text-slate-900">
+                      Roster Sync
+                    </p>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      Instant Present / Absent
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-4 hover:bg-blue-100/60 transition-colors">
+                    <Calendar className="h-6 w-6 text-blue-800 mb-2" />
+                    <p className="text-sm font-bold text-slate-900">
+                      Calendar Logs
+                    </p>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      Click dates for student lists
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-4 hover:bg-blue-100/60 transition-colors">
+                    <FileSpreadsheet className="h-6 w-6 text-blue-600 mb-2" />
+                    <p className="text-sm font-bold text-slate-900">
+                      Excel Export
+                    </p>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      Subject-wise .xlsx sheets
+                    </p>
                   </div>
                 </div>
               </div>
@@ -306,18 +344,18 @@ function HomeContent() {
           <p className="text-center text-xs font-bold uppercase tracking-widest text-slate-400 mb-6">
             Built with modern, production-ready technologies
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 sm:gap-4">
             {[
-              { icon: <Zap className="h-5 w-5" />, name: "Next.js" },
-              { icon: <Cpu className="h-5 w-5" />, name: "FastAPI" },
-              { icon: <ScanFace className="h-5 w-5" />, name: "dlib & SVM" },
-              { icon: <BarChart3 className="h-5 w-5" />, name: "NumPy" },
-              { icon: <Database className="h-5 w-5" />, name: "Supabase" },
-              { icon: <FileSpreadsheet className="h-5 w-5" />, name: "XlsxWriter" },
+              { icon: <Zap className="h-4 w-4" />, name: "Next.js" },
+              { icon: <Cpu className="h-4 w-4" />, name: "FastAPI" },
+              { icon: <ScanFace className="h-4 w-4" />, name: "dlib & SVM" },
+              { icon: <BarChart3 className="h-4 w-4" />, name: "NumPy" },
+              { icon: <Database className="h-4 w-4" />, name: "Supabase" },
+              { icon: <FileSpreadsheet className="h-4 w-4" />, name: "XlsxWriter" },
             ].map((tech) => (
               <div
                 key={tech.name}
-                className="flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-blue-50/40 px-3 py-2.5 text-xs font-bold text-blue-900"
+                className="hover-card flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-blue-50/40 px-3 py-2.5 text-xs font-bold text-blue-900"
               >
                 <span className="text-blue-600">{tech.icon}</span>
                 <span>{tech.name}</span>
@@ -328,22 +366,22 @@ function HomeContent() {
       </div>
 
       {/* ===================== FEATURES ===================== */}
-      <section className="py-16 sm:py-20 bg-slate-50" id="features">
+      <section className="py-14 sm:py-20 bg-slate-50" id="features">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
             <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700">
               Features
             </span>
-            <h2 className="mt-3 text-3xl font-extrabold text-slate-900">
+            <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">
               Everything you need for smart attendance
             </h2>
-            <p className="mt-2 text-slate-600">
+            <p className="mt-2 text-sm sm:text-base text-slate-600">
               Designed for speed and accuracy, VisualAttend automates every step
               from classroom capture to spreadsheet export.
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 icon: <Camera className="h-6 w-6" />,
@@ -361,7 +399,7 @@ function HomeContent() {
                 desc: "Generate shareable join links and QR codes for every subject so students enroll in one click.",
               },
               {
-                icon: <BarChart3 className="h-6 w-6" />,
+                icon: <Calendar className="h-6 w-6" />,
                 title: "Interactive Calendar Records",
                 desc: "Browse attendance by month, hover for session summaries, and click any day to inspect per-student attendance.",
               },
@@ -378,9 +416,9 @@ function HomeContent() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-blue-100 bg-white p-6 shadow-xs hover:shadow-md hover:border-blue-300 transition-all"
+                className="group hover-card rounded-2xl border border-blue-100 bg-white p-6"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100 transition-transform duration-300 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white">
                   {item.icon}
                 </div>
                 <h3 className="mt-4 text-lg font-bold text-slate-900">
@@ -397,24 +435,24 @@ function HomeContent() {
 
       {/* ===================== HOW IT WORKS ===================== */}
       <section
-        className="py-16 sm:py-20 bg-white border-y border-blue-100"
+        className="py-14 sm:py-20 bg-white border-y border-blue-100"
         id="how-it-works"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
             <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700">
               Workflow
             </span>
-            <h2 className="mt-3 text-3xl font-extrabold text-slate-900">
+            <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">
               How VisualAttend Works
             </h2>
-            <p className="mt-2 text-slate-600">
+            <p className="mt-2 text-sm sm:text-base text-slate-600">
               Four simple steps from class setup to automated attendance
               reports.
             </p>
           </div>
 
-          <div className="grid items-center gap-10 lg:grid-cols-2">
+          <div className="grid items-center gap-8 lg:grid-cols-2">
             <div className="space-y-3">
               {STEPS.map((step, idx) => (
                 <button
@@ -423,12 +461,12 @@ function HomeContent() {
                   onClick={() => setActiveStep(idx)}
                   className={`w-full text-left flex items-start gap-4 rounded-2xl border p-4 transition-all cursor-pointer ${
                     activeStep === idx
-                      ? "border-blue-300 bg-blue-50/80 shadow-xs"
+                      ? "border-blue-400 bg-blue-50/90 shadow-sm"
                       : "border-slate-200 bg-white hover:border-blue-200 hover:bg-slate-50"
                   }`}
                 >
                   <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold transition-colors ${
                       activeStep === idx
                         ? "bg-blue-600 text-white"
                         : "bg-blue-50 text-blue-700 border border-blue-100"
@@ -448,75 +486,104 @@ function HomeContent() {
               ))}
             </div>
 
-            <div className="rounded-3xl border border-blue-100 bg-blue-50/40 p-3 shadow-lg">
-              <div className="overflow-hidden rounded-2xl border border-blue-100 bg-slate-900">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={STEPS[activeStep].image}
-                  alt={STEPS[activeStep].alt}
-                  className="w-full h-auto object-cover"
-                />
+            {/* Icon-Driven Step Preview Card (No Demo Images) */}
+            <div className="rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-900 to-blue-700 p-7 sm:p-9 text-white shadow-xl">
+              <div className="flex items-center justify-between">
+                <span className="rounded-full bg-white/15 border border-white/20 px-3 py-1 text-xs font-bold">
+                  Step {STEPS[activeStep].num}
+                </span>
+                <BookOpen className="h-5 w-5 text-blue-200" />
+              </div>
+
+              <div className="mt-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-blue-700 shadow-lg">
+                <ActiveStepIcon className="h-8 w-8" />
+              </div>
+
+              <h3 className="mt-5 text-2xl font-extrabold">
+                {STEPS[activeStep].title}
+              </h3>
+              <p className="mt-2 text-sm text-blue-100 leading-relaxed">
+                {STEPS[activeStep].desc}
+              </p>
+
+              <div className="mt-6 grid gap-2.5 sm:grid-cols-3">
+                {STEPS[activeStep].highlights.map((hl) => (
+                  <div
+                    key={hl}
+                    className="rounded-xl bg-white/10 border border-white/15 px-3 py-2.5 text-xs font-semibold text-white"
+                  >
+                    {hl}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ===================== SCREENSHOTS GALLERY ===================== */}
-      <section className="py-16 sm:py-20 bg-slate-50" id="screenshots">
+      {/* ===================== CAPABILITIES (ICON SHOWCASE) ===================== */}
+      <section className="py-14 sm:py-20 bg-slate-50" id="modules">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700">
-              Gallery
+              Platform Modules
             </span>
-            <h2 className="mt-3 text-3xl font-extrabold text-slate-900">
+            <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">
               Inside VisualAttend
             </h2>
-            <p className="mt-2 text-slate-600">
-              Explore the teacher and student portals built for fast daily
-              classroom workflows.
+            <p className="mt-2 text-sm sm:text-base text-slate-600">
+              Purpose-built tools for teachers and students to run attendance
+              effortlessly.
             </p>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {GALLERY_ITEMS.map((item) => (
-              <div
-                key={item.label}
-                className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-xs hover:shadow-md hover:border-blue-300 transition-all"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.src}
-                  alt={item.label}
-                  className="h-48 w-full object-cover border-b border-slate-100"
-                />
-                <div className="px-4 py-3 text-sm font-bold text-slate-800">
-                  {item.label}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {CAPABILITIES.map((cap) => {
+              const IconComp = cap.icon;
+              return (
+                <div
+                  key={cap.title}
+                  className="group hover-card flex items-center gap-4 rounded-2xl border border-blue-100 bg-white p-5"
+                >
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                    <IconComp className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900">
+                      {cap.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                      {cap.subtitle}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* ===================== ROLES SECTION ===================== */}
-      <section className="py-16 sm:py-20 bg-white border-t border-blue-100" id="roles">
+      <section
+        className="py-14 sm:py-20 bg-white border-t border-blue-100"
+        id="roles"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
             <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700">
               Portals
             </span>
-            <h2 className="mt-3 text-3xl font-extrabold text-slate-900">
+            <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">
               Built for Teachers &amp; Students
             </h2>
-            <p className="mt-2 text-slate-600">
+            <p className="mt-2 text-sm sm:text-base text-slate-600">
               Choose your portal to start taking AI attendance or tracking your
               subject progress.
             </p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="flex flex-col justify-between rounded-3xl border border-blue-100 bg-slate-50/70 p-8 hover:border-blue-300 transition-all">
+            <div className="hover-card flex flex-col justify-between rounded-3xl border border-blue-100 bg-slate-50/70 p-7 sm:p-8">
               <div>
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm shadow-blue-600/25">
                   <GraduationCap className="h-7 w-7" />
@@ -545,14 +612,14 @@ function HomeContent() {
               </div>
               <Link
                 href="/student"
-                className="mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 transition-colors"
+                className="btn-modern mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-5 py-3 text-sm font-bold text-white shadow-sm shadow-blue-600/25 hover:from-blue-700 hover:to-blue-800"
               >
                 <span>Continue as Student</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
-            <div className="flex flex-col justify-between rounded-3xl border border-blue-100 bg-slate-50/70 p-8 hover:border-blue-300 transition-all">
+            <div className="hover-card flex flex-col justify-between rounded-3xl border border-blue-100 bg-slate-50/70 p-7 sm:p-8">
               <div>
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-900 text-white shadow-sm shadow-blue-900/25">
                   <UserCheck className="h-7 w-7" />
@@ -581,7 +648,7 @@ function HomeContent() {
               </div>
               <Link
                 href="/teacher"
-                className="mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-900 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800 transition-colors"
+                className="btn-modern mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-900 to-blue-800 px-5 py-3 text-sm font-bold text-white shadow-sm shadow-blue-900/20 hover:from-blue-800 hover:to-blue-700"
               >
                 <span>Continue as Teacher</span>
                 <ArrowRight className="h-4 w-4" />
@@ -592,8 +659,8 @@ function HomeContent() {
       </section>
 
       {/* ===================== CTA SECTION ===================== */}
-      <section className="py-14 px-4 sm:px-6 lg:px-8 bg-slate-50">
-        <div className="mx-auto max-w-4xl rounded-3xl bg-gradient-to-r from-blue-900 via-blue-800 to-blue-700 p-8 sm:p-12 text-center text-white shadow-xl">
+      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-slate-50">
+        <div className="mx-auto max-w-4xl rounded-3xl bg-gradient-to-r from-blue-900 via-blue-800 to-blue-700 p-7 sm:p-12 text-center text-white shadow-xl">
           <h2 className="text-2xl sm:text-3xl font-extrabold">
             Ready to automate classroom attendance?
           </h2>
@@ -604,14 +671,14 @@ function HomeContent() {
           <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <Link
               href="/choose"
-              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-blue-900 hover:bg-blue-50 transition-colors"
+              className="btn-modern inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-blue-900 hover:bg-blue-50"
             >
               <span>Choose Your Role</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/teacher"
-              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white hover:bg-white/20 transition-colors"
+              className="btn-modern inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white hover:bg-white/20"
             >
               <span>Teacher Login</span>
             </Link>

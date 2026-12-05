@@ -26,7 +26,7 @@ export function SubjectCard({
   footer,
 }: SubjectCardProps) {
   return (
-    <div className="group flex flex-col justify-between rounded-2xl border border-blue-100 bg-white p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition-all">
+    <div className="group hover-card flex flex-col justify-between rounded-2xl border border-blue-100 bg-white p-5">
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">

@@ -31,9 +31,9 @@ export default function ChooseRolePage() {
           </p>
         </div>
 
-        <div className="mt-7 grid gap-5 md:grid-cols-2">
+        <div className="mt-7 grid gap-5 md:grid-cols-2 animate-fade-in-up">
           {/* Student Card */}
-          <div className="group flex flex-col justify-between rounded-2xl border border-blue-100 bg-white p-6 shadow-sm hover:shadow-lg hover:border-blue-300 transition-all">
+          <div className="group hover-card flex flex-col justify-between rounded-2xl border border-blue-100 bg-white p-6">
             <div>
               <div className="flex items-center gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-600/25 group-hover:scale-105 transition-transform">
@@ -77,7 +77,7 @@ export default function ChooseRolePage() {
 
             <Link
               href="/student"
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-sm shadow-blue-600/25 hover:bg-blue-700 transition-all"
+              className="btn-modern mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-5 py-3 text-sm font-bold text-white shadow-sm shadow-blue-600/25 hover:from-blue-700 hover:to-blue-800"
             >
               <GraduationCap className="h-4 w-4" />
               <span>Continue as Student</span>
@@ -85,7 +85,7 @@ export default function ChooseRolePage() {
           </div>
 
           {/* Teacher Card */}
-          <div className="group flex flex-col justify-between rounded-2xl border border-blue-100 bg-white p-6 shadow-sm hover:shadow-lg hover:border-blue-300 transition-all">
+          <div className="group hover-card flex flex-col justify-between rounded-2xl border border-blue-100 bg-white p-6">
             <div>
               <div className="flex items-center gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-900 text-white shadow-md shadow-blue-900/25 group-hover:scale-105 transition-transform">
@@ -129,7 +129,7 @@ export default function ChooseRolePage() {
 
             <Link
               href="/teacher"
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-900 px-5 py-3 text-sm font-bold text-white shadow-sm shadow-blue-900/20 hover:bg-blue-800 transition-all"
+              className="btn-modern mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-900 to-blue-800 px-5 py-3 text-sm font-bold text-white shadow-sm shadow-blue-900/20 hover:from-blue-800 hover:to-blue-700"
             >
               <UserCheck className="h-4 w-4" />
               <span>Continue as Teacher</span>

@@ -383,14 +383,14 @@ function StudentContent() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-2xl bg-white/15 border border-white/20 px-4 py-2.5 text-center min-w-[95px]">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 w-full md:w-auto">
+            <div className="rounded-2xl bg-white/15 border border-white/20 px-4 py-2.5 text-center sm:min-w-[95px]">
               <div className="text-xl font-extrabold">{subjects.length}</div>
               <div className="text-[11px] font-medium text-blue-50">
                 Enrolled
               </div>
             </div>
-            <div className="rounded-2xl bg-white/15 border border-white/20 px-4 py-2.5 text-center min-w-[95px]">
+            <div className="rounded-2xl bg-white/15 border border-white/20 px-4 py-2.5 text-center sm:min-w-[95px]">
               <div className="text-xl font-extrabold">{overallPct}%</div>
               <div className="text-[11px] font-medium text-blue-50">
                 Attendance

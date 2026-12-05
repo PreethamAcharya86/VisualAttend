@@ -136,7 +136,7 @@ export function AttendanceCalendar({ records }: AttendanceCalendarProps) {
           {Array.from({ length: firstDayOfWeek }).map((_, idx) => (
             <div
               key={`empty-${idx}`}
-              className="min-h-[76px] sm:min-h-[92px] border-b border-r border-slate-100 bg-slate-50/40"
+              className="min-h-[54px] sm:min-h-[88px] border-b border-r border-slate-100 bg-slate-50/40"
             />
           ))}
 
@@ -151,7 +151,7 @@ export function AttendanceCalendar({ records }: AttendanceCalendarProps) {
                 key={dateKey}
                 type="button"
                 onClick={() => setSelectedDayKey(dateKey)}
-                className={`group relative min-h-[76px] sm:min-h-[92px] border-b border-r border-slate-100 p-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
+                className={`group relative min-h-[54px] sm:min-h-[88px] border-b border-r border-slate-100 p-1 sm:p-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
                   hasRecords
                     ? "bg-blue-50/40 hover:bg-blue-100/70 hover:ring-2 hover:ring-inset hover:ring-blue-500"
                     : "bg-white hover:bg-slate-50 hover:ring-1 hover:ring-inset hover:ring-blue-200"
@@ -159,7 +159,7 @@ export function AttendanceCalendar({ records }: AttendanceCalendarProps) {
               >
                 <div className="flex items-center justify-between w-full">
                   <span
-                    className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs sm:text-sm font-bold transition-colors ${
+                    className={`inline-flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-lg text-[11px] sm:text-sm font-bold transition-colors ${
                       hasRecords
                         ? "bg-blue-600 text-white shadow-xs"
                         : "text-slate-700 group-hover:bg-blue-100 group-hover:text-blue-800"
@@ -169,36 +169,44 @@ export function AttendanceCalendar({ records }: AttendanceCalendarProps) {
                   </span>
 
                   {hasRecords && (
-                    <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-800">
+                    <span className="hidden sm:inline-flex rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-800">
                       {daySessions.length}
                     </span>
                   )}
                 </div>
 
                 {hasRecords ? (
-                  <div className="mt-1 space-y-0.5 w-full overflow-hidden">
-                    {daySessions.slice(0, 2).map((s) => (
-                      <div
-                        key={`${s.session_timestamp}-${s.subject_id}`}
-                        className="truncate rounded bg-white/90 border border-blue-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-blue-900"
-                      >
-                        {s.subject_code} ({s.present_count}/{s.total_count})
-                      </div>
-                    ))}
-                    {daySessions.length > 2 && (
-                      <div className="text-[10px] font-bold text-blue-700 pl-0.5">
-                        +{daySessions.length - 2} more
-                      </div>
-                    )}
-                  </div>
+                  <>
+                    <div className="sm:hidden flex items-center gap-0.5 mt-1 pl-0.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                      <span className="text-[9px] font-bold text-blue-700">
+                        {daySessions.length}
+                      </span>
+                    </div>
+                    <div className="hidden sm:block mt-1 space-y-0.5 w-full overflow-hidden">
+                      {daySessions.slice(0, 2).map((s) => (
+                        <div
+                          key={`${s.session_timestamp}-${s.subject_id}`}
+                          className="truncate rounded bg-white/90 border border-blue-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-blue-900"
+                        >
+                          {s.subject_code} ({s.present_count}/{s.total_count})
+                        </div>
+                      ))}
+                      {daySessions.length > 2 && (
+                        <div className="text-[10px] font-bold text-blue-700 pl-0.5">
+                          +{daySessions.length - 2} more
+                        </div>
+                      )}
+                    </div>
+                  </>
                 ) : (
-                  <span className="text-[10px] text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="hidden sm:inline text-[10px] text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity">
                     View
                   </span>
                 )}
 
                 {/* Hovering Indicator Tooltip */}
-                <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-20 hidden group-hover:block whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg">
+                <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-20 hidden sm:group-hover:block whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg">
                   {hasRecords
                     ? `${daySessions.length} class session(s) — Click to open student records`
                     : "No records — Click to inspect"}

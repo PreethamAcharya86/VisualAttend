@@ -17,9 +17,6 @@ export const metadata: Metadata = {
   title: "VisualAttend — AI-Powered Classroom Attendance",
   description:
     "Eliminate manual roll-call with instant AI face recognition attendance, live student insights, and effortless class enrollment.",
-  icons: {
-    icon: "/images/icon.png",
-  },
 };
 
 export default function RootLayout({
@@ -32,7 +29,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+      <body className="min-h-full flex flex-col overflow-x-hidden bg-slate-50 text-slate-900 selection:bg-blue-100 selection:text-blue-900">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
